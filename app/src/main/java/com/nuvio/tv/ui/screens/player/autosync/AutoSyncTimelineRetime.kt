@@ -2125,6 +2125,8 @@ internal data class AutoSyncTimelineRetimeResult(
     val activityMargin: Double = 0.0,
     val coverageSegmentsPassed: Int = 0,
     val simpleGroupRatio: Double = 0.0,
+    /** Set by [AutoSyncStepOffsets]: cue times no longer follow alignmentScale/InterceptMs. */
+    val followsSteps: Boolean = false,
 )
 
 /**
@@ -2132,6 +2134,7 @@ internal data class AutoSyncTimelineRetimeResult(
  * transform is linear, so the extremes are at the first and last cue.
  */
 internal fun AutoSyncTimelineRetimeResult.maxAlignmentShiftMs(): Double {
+    if (followsSteps) return cues.maxOf { abs(it.startTimeMs - it.originalStartTimeMs) }.toDouble()
     fun shiftAt(timeMs: Long): Double =
         abs((alignmentScale - 1.0) * timeMs + alignmentInterceptMs)
     val first = cues.firstOrNull()?.originalStartTimeMs ?: return abs(alignmentInterceptMs)
